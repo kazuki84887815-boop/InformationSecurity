@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小學生資安與 AI 人工智慧知識大闖關</title>
+    <style>
+        body {
+            font-family: '微軟正黑體', Arial, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .question-box {
+            background-color: #ffeaa7;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .hint-text {
+            color: #d35400;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        button.option-btn {
+            background-color: #74b9ff;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+        }
+        button.option-btn:hover {
+            background-color: #0984e3;
+        }
+        button.option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        button.option-btn.correct {
+            background-color: #00b894 !important;
+            box-shadow: 0 0 10px #00b894;
+        }
+        button.option-btn.wrong {
+            background-color: #d63031 !important;
+        }
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .feedback-box.correct-bg {
+            background-color: #e8f8f5;
+            color: #00b894;
+            border: 2px solid #00b894;
+        }
+        .feedback-box.wrong-bg {
+            background-color: #fdedec;
+            color: #d63031;
+            border: 2px solid #d63031;
+        }
+        #next-btn {
+            background-color: #fdcb6e;
+            color: #2d3436;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 20px;
+            cursor: pointer;
+            display: none;
+        }
+        #next-btn:hover {
+            background-color: #ffeaa7;
+        }
+        .result-container {
+            display: none;
+        }
+        .result-container h2 {
+            color: #e17055;
+            font-size: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-area">
+    <h1>🛡️ 知識大闖關：資安與 AI 人工智慧</h1>
+    <div id="progress">第 1 題 / 共 3 題</div>
+    
+    <div class="question-box" id="question-text">載入題目中...</div>
+    <div class="hint-text" id="hint-text"></div>
+    
+    <div class="options-container" id="options">
+        </div>
+
+    <div class="feedback-box" id="feedback"></div>
+    <button id="next-btn" onclick="nextQuestion()">下一題 ➔</button>
+</div>
+
+<div class="quiz-container result-container" id="result-area">
+    <h1>🎉 闖關結束！</h1>
+    <h2 id="final-score"></h2>
+    <p>恭喜你完成測驗！不管分數多少，最重要的是把這些安全知識記在腦海裡喔！</p>
+    <button id="next-btn" style="display:inline-block; margin-top:20px;" onclick="location.reload()">再玩一次 ↺</button>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "小明在玩線上遊戲時，遇到一個不認識的玩家說：「你把密碼告訴我，我就送你傳說級的寶物喔！」這時候小明應該怎麼做才對？",
+            hint: "💡 小提示：想想看，家裡的鑰匙可以隨便交給路上的陌生人嗎？",
+            options: [
+                { text: "馬上告訴他密碼，因為很想要寶物。", rationale: "答錯囉！為了虛擬寶物交出密碼，可能會讓自己的帳號被盜走，所有的心血都會不見。", isCorrect: false },
+                { text: "給他假的密碼騙他。", rationale: "答錯囉！雖然是假密碼，但跟陌生人繼續交談還是有風險，最好直接拒絕並遠離。", isCorrect: false },
+                { text: "絕對不告訴他密碼，並且告訴爸爸媽媽或老師。", rationale: "答對了！密碼就像家裡的鑰匙，絕對不能交給不認識的人，遇到奇怪的要求要馬上告訴大人。", isCorrect: true },
+                { text: "問他要不要交換帳號玩。", rationale: "答錯囉！交換帳號一樣會洩漏個人資料，非常不安全。", isCorrect: false }
+            ]
+        },
+        {
+            question: "小華的暑假作業不知道怎麼寫，於是她用 AI 人工智慧聊天機器人幫忙找答案。請問她對待 AI 給的答案，哪一種態度是正確的？",
+            hint: "💡 小提示：AI 就像一個讀了很多書但不一定都記得對的朋友，你會怎麼確認他說的話呢？",
+            options: [
+                { text: "AI 人工智慧超級聰明絕對不會錯，直接全部抄下來。", rationale: "答錯囉！盲目相信 AI 可能會把錯誤的資訊當成正確的，這樣就學不到東西了。", isCorrect: false },
+                { text: "AI 人工智慧有時候會給出錯誤的答案，要自己再檢查或問老師。", rationale: "答對了！AI 雖然是很棒的小幫手，但它也會有出錯或是「幻覺」的時候，所以一定要自己確認過。", isCorrect: true },
+                { text: "AI 人工智慧給的答案一定都是錯的，完全不要看。", rationale: "答錯囉！AI 其實可以提供很多有用的靈感和方向，只要小心求證，它還是很好的工具。", isCorrect: false },
+                { text: "只有數學題可以用 AI 人工智慧，其他科目不行。", rationale: "答錯囉！AI 在很多科目都能提供協助，但不管什麼科目，都需要我們自己去判斷真假。", isCorrect: false }
+            ]
+        },
+        {
+            question: "小美的手機突然收到一封簡訊，上面寫著：「恭喜你抽中最新款的智慧型手機！請點擊這個連結領取獎品。」小美應該怎麼做？",
+            hint: "💡 小提示：天下沒有白吃的午餐，突然掉下來的禮物通常藏著危險的陷阱喔！",
+            options: [
+                { text: "太棒了！趕快點擊連結並輸入自己的姓名和地址。", rationale: "答錯囉！隨便輸入個人資料會讓壞人知道你是誰，甚至可能會騙走你的錢。", isCorrect: false },
+                { text: "轉傳給所有好朋友，讓大家一起拿獎品。", rationale: "答錯囉！轉傳不明連結可能會害好朋友也一起被騙。", isCorrect: false },
+                { text: "不點擊任何不明連結，並馬上刪除簡訊或告訴大人。", rationale: "答對了！這種不明的「中獎」訊息通常是詐騙，點擊連結可能會讓手機中毒或個資外洩，直接忽略或刪除最安全。", isCorrect: true },
+                { text: "回傳簡訊問對方是不是真的。", rationale: "答錯囉！回傳簡訊等於告訴壞人這個號碼有人在使用，可能會收到更多詐騙訊息。", isCorrect: false }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionText = document.getElementById("question-text");
+    const hintText = document.getElementById("hint-text");
+    const optionsContainer = document.getElementById("options");
+    const feedbackBox = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const progressText = document.getElementById("progress");
+
+    function loadQuestion() {
+        const currentQuestion = quizData[currentQuestionIndex];
+        questionText.innerText = currentQuestion.question;
+        hintText.innerText = currentQuestion.hint;
+        progressText.innerText = `第 ${currentQuestionIndex + 1} 題 / 共 ${quizData.length} 題`;
+        
+        optionsContainer.innerHTML = "";
+        feedbackBox.style.display = "none";
+        nextBtn.style.display = "none";
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.innerText = option.text;
+            button.classList.add("option-btn");
+            button.onclick = () => selectAnswer(button, option);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function selectAnswer(selectedButton, option) {
+        const buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach(btn => btn.disabled = true); // 鎖定所有按鈕
+
+        feedbackBox.style.display = "block";
+        feedbackBox.innerText = option.rationale;
+        
+        if (option.isCorrect) {
+            selectedButton.classList.add("correct");
+            feedbackBox.className = "feedback-box correct-bg";
+            score++;
+        } else {
+            selectedButton.classList.add("wrong");
+            feedbackBox.className = "feedback-box wrong-bg";
+            // 標示正確答案給學生看
+            quizData[currentQuestionIndex].options.forEach((opt, idx) => {
+                if(opt.isCorrect) {
+                    buttons[idx].classList.add("correct");
+                }
+            });
+        }
+        
+        nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-area").style.display = "none";
+        document.getElementById("result-area").style.display = "block";
+        document.getElementById("final-score").innerText = `你的得分是：${score} / ${quizData.length} 分`;
+    }
+
+    // 啟動測驗
+    loadQuestion();
+</script>
+
+</body>
+</html>
